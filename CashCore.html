@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cash Core | Premium Fintech</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Html2Canvas for Image Downloads -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="CashCore.css">
+</head>
+<body class="light-mode" onmousemove="resetSessionTimer()" onclick="resetSessionTimer()">
+    
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="splash-screen">
+        <div class="splash-content">
+            <div class="logo-animation">
+                <i class="fa-solid fa-building-columns gold-text"></i>
+            </div>
+            <h1 class="bb-title">Cash Core</h1>
+            <p class="bb-tagline">Premium Digital Finance</p>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Auth Screen -->
+    <section id="auth-screen" class="screen active">
+        <div class="auth-container">
+            <div class="auth-header">
+                <i class="fa-solid fa-shield-halved auth-logo"></i>
+                <h1 class="bb-auth-name">Cash Core</h1>
+                <h2>Secure Login</h2>
+                <p>Enter your 4-digit PIN to login</p>
+            </div>
+            <div class="pin-input-wrapper">
+                <input type="password" id="login-pin" maxlength="4" placeholder="••••">
+                <button type="button" id="toggle-pin-view" class="toggle-pin-btn">
+                    <i class="fa-solid fa-eye"></i>
+                </button>
+            </div>
+            <button id="login-btn" class="primary-btn">Login</button>
+            <p id="lock-msg" class="error-text hidden">Incorrect PIN. Please try again.</p>
+            <button id="forgot-pin-btn" class="text-btn" style="margin-top: 15px; display: block; width: 100%;" onclick="handleForgotPin()">Forgot PIN?</button>
+            
+            <div class="biometric-trigger">
+                <i class="fa-solid fa-fingerprint"></i>
+                <span>Use Fingerprint</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main App Container -->
+    <main id="app-container" class="hidden">
+        
+        <!-- Sidebar Services (Moved Inside Container) -->
+        <div class="sidebar-services">
+            <div class="sidebar-trigger">
+                <span>SERVICES</span>
+                <i class="fa-solid fa-chevron-right"></i>
+            </div>
+            <div class="sidebar-content">
+                <div class="sidebar-item" onclick="switchTab('home')">
+                    <div class="item-icon-box"><i class="fa-solid fa-house"></i></div>
+                    <div class="item-text">
+                        <strong>Home</strong>
+                        <small>Dashboard</small>
+                    </div>
+                </div>
+                <div class="sidebar-item" onclick="switchTab('send')">
+                    <div class="item-icon-box"><i class="fa-solid fa-paper-plane"></i></div>
+                    <div class="item-text">
+                        <strong>Send Money</strong>
+                        <small>Transfer Funds</small>
+                    </div>
+                </div>
+                <div class="sidebar-item" onclick="switchTab('add')">
+                    <div class="item-icon-box"><i class="fa-solid fa-plus"></i></div>
+                    <div class="item-text">
+                        <strong>Add Money</strong>
+                        <small>From Bank/Card</small>
+                    </div>
+                </div>
+                <div class="sidebar-item" onclick="switchTab('request')">
+                    <div class="item-icon-box"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                    <div class="item-text">
+                        <strong>Request</strong>
+                        <small>Ask for Funds</small>
+                    </div>
+                </div>
+                <div class="sidebar-item" onclick="switchTab('loan')">
+                    <div class="item-icon-box"><i class="fa-solid fa-landmark"></i></div>
+                    <div class="item-text">
+                        <strong>Loan</strong>
+                        <small>Finance & Credit</small>
+                    </div>
+                </div>
+                <div class="sidebar-item" onclick="switchTab('crypto')">
+                    <div class="item-icon-box"><i class="fa-solid fa-chart-line"></i></div>
+                    <div class="item-text">
+                        <strong>Crypto</strong>
+                        <small>Trade Assets</small>
+                    </div>
+                </div>
+                <div class="sidebar-item" onclick="switchTab('subscription')">
+                    <div class="item-icon-box"><i class="fa-solid fa-crown"></i></div>
+                    <div class="item-text">
+                        <strong>Subscription</strong>
+                        <small>Manage Services</small>
+                    </div>
+                </div>
+                <div class="sidebar-item" onclick="switchTab('bill-categories')">
+                    <div class="item-icon-box"><i class="fa-solid fa-lightbulb"></i></div>
+                    <div class="item-text">
+                        <strong>Pay Bill</strong>
+                        <small>Utilities & More</small>
+                    </div>
+                </div>
+                <div class="sidebar-item" onclick="switchTab('tickets')">
+                    <div class="item-icon-box"><i class="fa-solid fa-ticket"></i></div>
+                    <div class="item-text">
+                        <strong>Tickets</strong>
+                        <small>Travel & Events</small>
+                    </div>
+                </div>
+                <div class="sidebar-item" onclick="openServicePage('schedule', 'Schedule', 'fa-calendar-check')">
+                    <div class="item-icon-box"><i class="fa-solid fa-calendar-check"></i></div>
+                    <div class="item-text">
+                        <strong>Schedule</strong>
+                        <small>Planned Tx</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dashboard Page -->
+        <section id="home-page" class="page active">
+            <header class="main-header">
+                <div class="user-info">
+                    <img src="https://ui-avatars.com/api/?name=User&background=059669&color=fff" class="avatar-sm" alt="Profile">
+                    <div>
+                        <span class="greeting">Good Morning,</span>
+                        <h3 id="display-name">Ryan</h3>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button id="noti-toggle"><i class="fa-solid fa-bell"></i><span class="noti-badge hidden"></span></button>
+                    <button id="dark-mode-toggle"><i class="fa-solid fa-moon"></i></button>
+                    <div class="clock" id="live-clock">00:00:00</div>
+                </div>
+            </header>
+
+            <div class="balance-card">
+                <div class="balance-info" style="color: white;">
+                    <p>Main Balance</p>
+                    <div class="balance-row">
+                        <h2 id="balance-amount" class="balance-text">••••••</h2>
+                        <span class="currency" id="currency-label">BDT</span>
+                        <button id="toggle-balance" class="eye-btn"><i class="fa-solid fa-eye-slash"></i></button>
+                    </div>
+                    <p class="savings-label">Savings: <span id="savings-amount">0.00</span> BDT</p>
+                </div>
+                <div class="card-chip"></div>
+            </div>
+
+            <!-- Crypto Portfolio Preview (Under Balance) -->
+            <div class="crypto-preview-card ripple" onclick="switchTab('crypto')">
+                <div class="cp-header">
+                    <div class="cp-title" style="color: var(--text-muted);"><i class="fa-solid fa-chart-pie"></i> Crypto Assets</div>
+                    <div id="dashboard-crypto-pl" class="pl-indicator">0.00% <i class="fa-solid fa-caret-up"></i></div>
+                </div>
+                <div class="cp-body">
+                    <div class="mini-coin-list" id="dashboard-mini-coins">
+                        <!-- BTC/ETH icons injected here -->
+                    </div>
+                    <div style="text-align: right;">
+                        <div class="cp-value" id="dashboard-crypto-val" style="color: var(--text-main);">0.00 BDT</div>
+                        <div id="dashboard-crypto-spent" style="font-size: 0.65rem; opacity: 0.6; font-weight: 600;">Spent: 0.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3D Virtual Visa Card (Moved to bottom) -->
+            <div class="virtual-card-container" id="interactive-visa" onclick="this.classList.toggle('flipped')">
+                <div class="visa-card">
+                    <div class="card-inner">
+                        <div class="card-front">
+                            <div class="visa-logo"><i class="fa-brands fa-cc-visa"></i></div>
+                            <div class="chip-icon"></div>
+                            <div class="card-number">**** **** **** 8842</div>
+                            <div class="card-details">
+                                <div class="card-holder"><label>Card Holder</label><span id="card-user-name">Ryan</span></div>
+                                <div class="card-expiry"><label>Expires</label><span>12/28</span></div>
+                            </div>
+                        </div>
+                        <div class="card-back">
+                            <div class="mag-stripe"></div>
+                            <div class="cvv-box">
+                                <label>CVV</label>
+                                <span>821</span>
+                            </div>
+                            <div class="card-info-text">Cash Core Premium Service Card</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bill Categories Page -->
+        <section id="bill-categories-page" class="page">
+            <div class="page-header">
+                <button onclick="switchTab('home')" class="back-btn"><i class="fa-solid fa-arrow-left"></i></button>
+                <h2>Pay Bills</h2>
+            </div>
+            
+            <h4 class="bill-category-title">Utilities</h4>
+            <div class="bill-list">
+                <div class="bill-item-row" onclick="openServicePage('bill', 'Electricity Bill', 'fa-bolt')">
+                    <div class="item-icon-box"><i class="fa-solid fa-bolt"></i></div>
+                    <span>Electricity</span>
+                </div>
+                <div class="bill-item-row" onclick="openServicePage('bill', 'Water Bill', 'fa-faucet-detergent')">
+                    <div class="item-icon-box"><img src="https://cdn-icons-png.flaticon.com/512/3105/3105807.png" style="width: 24px; height: 24px;" alt="Water"></div>
+                    <span>Water</span>
+                </div>
+                <div class="bill-item-row" onclick="openServicePage('bill', 'Gas Bill', 'fa-fire-burner')">
+                    <div class="item-icon-box"><i class="fa-solid fa-fire-burner"></i></div>
+                    <span>Gas</span>
+                </div>
+            </div>
+
+            <!-- Telecom Section -->
+            <h4 class="bill-category-title">Telecom</h4>
+            <div class="bill-list">
+                <div class="bill-item-row" onclick="openServicePage('recharge', 'Mobile Recharge', 'fa-mobile-screen')">
+                    <div class="item-icon-box"><i class="fa-solid fa-mobile-screen"></i></div>
+                    <span>Mobile Recharge</span>
+                </div>
+                <div class="bill-item-row" onclick="openServicePage('bill', 'Postpaid Bill', 'fa-file-invoice-dollar')">
+                    <div class="item-icon-box"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                    <span>Postpaid Bill</span>
+                </div>
+                <div class="bill-item-row" onclick="openServicePage('bill', 'SIM Services', 'fa-sim-card')">
+                    <div class="item-icon-box"><i class="fa-solid fa-sim-card"></i></div>
+                    <span>SIM Services</span>
+                </div>
+                <div class="bill-item-row" onclick="openServicePage('bill', 'Internet/WiFi', 'fa-wifi')">
+                    <div class="item-icon-box"><i class="fa-solid fa-wifi"></i></div>
+                    <span>WiFi</span>
+                </div>
+            </div>
+
+            <!-- Finance Section -->
+            <h4 class="bill-category-title">Finance</h4>
+            <div class="bill-list">
+                <div class="bill-item-row" onclick="openServicePage('bill', 'Credit Card Bill', 'fa-credit-card')">
+                    <div class="item-icon-box"><i class="fa-solid fa-credit-card"></i></div>
+                    <span>Credit Card Bill</span>
+                </div>
+                <div class="bill-item-row" onclick="openServicePage('bill', 'Loan Repayment', 'fa-hand-holding-dollar')">
+                    <div class="item-icon-box"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                    <span>Loan Repayment</span>
+                </div>
+                <div class="bill-item-row" onclick="openServicePage('bill', 'Insurance Premium', 'fa-shield-heart')">
+                    <div class="item-icon-box"><i class="fa-solid fa-shield-heart"></i></div>
+                    <span>Insurance Premium</span>
+                </div>
+            </div>
+
+            <!-- Transport Section -->
+            <h4 class="bill-category-title">Transport</h4>
+            <div class="bill-list">
+                <div class="bill-item-row" onclick="openServicePage('bill', 'Bus/Metro Card', 'fa-bus')">
+                    <div class="item-icon-box"><i class="fa-solid fa-bus"></i></div>
+                    <span>Bus/Metro Card</span>
+                </div>
+                <div class="bill-item-row" onclick="openServicePage('bill', 'Toll Payment', 'fa-road')">
+                    <div class="item-icon-box"><i class="fa-solid fa-road"></i></div>
+                    <span>Toll Payment</span>
+                </div>
+                <div class="bill-item-row" onclick="openServicePage('bill', 'Ride Payments', 'fa-car')">
+                    <div class="item-icon-box"><i class="fa-solid fa-car"></i></div>
+                    <span>Ride Payments</span>
+                </div>
+            </div>
+
+            <!-- Health Section -->
+            <h4 class="bill-category-title">Health</h4>
+            <div class="bill-list">
+                <div class="bill-item-row" onclick="openServicePage('bill', 'Hospital Bills', 'fa-hospital')">
+                    <div class="item-icon-box"><i class="fa-solid fa-hospital"></i></div>
+                    <span>Hospital Bills</span>
+                </div>
+                <div class="bill-item-row" onclick="openServicePage('bill', 'Doctor Fees', 'fa-user-doctor')">
+                    <div class="item-icon-box"><i class="fa-solid fa-user-doctor"></i></div>
+                    <span>Doctor Fees</span>
+                </div>
+                <div class="bill-item-row" onclick="openServicePage('bill', 'Medicine Purchase', 'fa-pills')">
+                    <div class="item-icon-box"><i class="fa-solid fa-pills"></i></div>
+                    <span>Medicine Purchase</span>
+                </div>
+            </div>
+
+            <!-- Education Section -->
+            <h4 class="bill-category-title">Education</h4>
+            <div class="bill-list">
+                <div class="bill-item-row" onclick="openServicePage('bill', 'School Fee', 'fa-school')">
+                    <div class="item-icon-box"><i class="fa-solid fa-school"></i></div>
+                    <span>School Fee</span>
+                </div>
+                <div class="bill-item-row" onclick="openServicePage('bill', 'College Fee', 'fa-university')">
+                    <div class="item-icon-box"><i class="fa-solid fa-university"></i></div>
+                    <span>College Fee</span>
+                </div>
+                <div class="bill-item-row" onclick="openServicePage('bill', 'Coaching Fee', 'fa-chalkboard-user')">
+                    <div class="item-icon-box"><i class="fa-solid fa-chalkboard-user"></i></div>
+                    <span>Coaching Fee</span>
+                </div>
+            </div>
+
+            <!-- Government Section -->
+            <h4 class="bill-category-title">Government</h4>
+            <div class="bill-list">
+                <div class="bill-item-row" onclick="openServicePage('bill', 'Tax Payment', 'fa-landmark-dome')">
+                    <div class="item-icon-box"><i class="fa-solid fa-landmark-dome"></i></div>
+                    <span>Tax Payment</span>
+                </div>
+                <div class="bill-item-row" onclick="openServicePage('bill', 'Passport Fee', 'fa-passport')">
+                    <div class="item-icon-box"><i class="fa-solid fa-passport"></i></div>
+                    <span>Passport Fee</span>
+                </div>
+            </div>
+
+            <!-- Online Services -->
+            <h4 class="bill-category-title">Online Services</h4>
+            <div class="bill-list">
+                <div class="bill-item-row" onclick="openServicePage('bill', 'Domain & Hosting', 'fa-globe')">
+                    <div class="item-icon-box"><i class="fa-solid fa-globe"></i></div>
+                    <span>Domain & Hosting</span>
+                </div>
+                <div class="bill-item-row" onclick="openServicePage('bill', 'Cloud Storage', 'fa-cloud')">
+                    <div class="item-icon-box"><i class="fa-solid fa-cloud"></i></div>
+                    <span>Cloud Storage</span>
+                </div>
+            </div>
+        </section>
+
+         <!-- Tickets Hub -->
+         <section id="tickets-page" class="page">
+             <div class="page-header">
+                 <button onclick="switchTab('home')" class="back-btn"><i class="fa-solid fa-arrow-left"></i></button>
+                 <h2>Ticket Hub</h2>
+             </div>
+             <div class="ticket-type-grid">
+                 <div class="ticket-category-card" onclick="openAirplanePage()">
+                     <i class="fa-solid fa-plane-departure"></i>
+                     <strong>Transport</strong>
+                 </div>
+                 <div class="ticket-category-card" onclick="openSportsHub()">
+                     <i class="fa-solid fa-trophy"></i>
+                     <strong>Sports</strong>
+                 </div>
+                 <div class="ticket-category-card" onclick="openEntertainmentHub()">
+                     <i class="fa-solid fa-film"></i>
+                     <strong>Entertainment</strong>
+                 </div>
+                 <div class="ticket-category-card" onclick="openAttractionsHub()">
+                     <i class="fa-solid fa-map-location-dot"></i>
+                     <strong>Attractions</strong>
+                 </div>
+             </div>
+         </section>
+ 
+         <!-- Generic Listing Page -->
+         <section id="ticket-list-page" class="page">
+             <div class="page-header">
+                 <button onclick="switchTab('tickets')" class="back-btn"><i class="fa-solid fa-arrow-left"></i></button>
+                 <h2 id="ticket-list-title">Listings</h2>
+             </div>
+             <div id="ticket-category-filter" class="filter-chips mb-4 hidden"></div>
+             <div id="ticket-items-container" class="mt-4"></div>
+         </section>
+ 
+         <!-- Airplane Booking Flow -->
+         <section id="airplane-page" class="page">
+             <div class="page-header">
+                 <button onclick="switchTab('tickets')" class="back-btn"><i class="fa-solid fa-arrow-left"></i></button>
+                 <h2>Book Flight</h2>
+             </div>
+             <div id="flight-step-1" class="service-form-container">
+                 <h4>Step 1: Select Destination</h4>
+                 <select id="flight-destination" class="modern-select mt-4" onchange="updateFlightPricePreview()"></select>
+                 <h4 class="mt-6">Step 2: Select Class</h4>
+                 <div class="filter-chips mt-2">
+                     <button class="chip active" onclick="setFlightClass('Economy', this)">Economy</button>
+                     <button class="chip" onclick="setFlightClass('Business', this)">Business</button>
+                     <button class="chip" onclick="setFlightClass('First Class', this)">First Class</button>
+                 </div>
+                 <div class="price-breakdown mt-6">
+                     <div class="price-row"><span>Base Fare</span><span id="f-base">0.00</span></div>
+                     <div class="price-row"><span>Class Multiplier</span><span id="f-mult">x1.0</span></div>
+                     <div class="price-row"><span>Airport Tax (8%)</span><span id="f-tax">0.00</span></div>
+                     <div class="price-row"><span>Service Fee (1.5%)</span><span id="f-service-fee">0.00</span></div>
+                     <div class="price-total"><span>Total Payable:</span><span id="f-total">0.00 BDT</span></div>
+                 </div>
+                 <button class="primary-btn mt-4" onclick="confirmFlightBooking()">Book Flight Now</button>
+             </div>
+         </section>
+ 
+         <!-- Passport Success View -->
+         <section id="passport-success-page" class="page">
+             <div class="page-header">
+                 <button onclick="switchTab('home')" class="back-btn"><i class="fa-solid fa-house"></i></button>
+                 <h2>Booking Confirmed</h2>
+             </div>
+             <div id="passport-display-container" class="mt-4"></div>
+             <div class="choice-btn-group mt-6">
+                 <button class="primary-btn" onclick="downloadPassport()">Download Passport</button>
+                 <button class="secondary-btn" onclick="downloadTravelReceipt()">Save Receipt</button>
+             </div>
+         </section>
+
+        <!-- Service Detail Page -->
+        <section id="service-detail-page" class="page">
+            <div class="bb-corner-logo">Cash Core</div>
+            <div class="page-header">
+                <button onclick="window.history.back() || switchTab('home')" class="back-btn"><i class="fa-solid fa-arrow-left"></i></button>
+                <h2 id="service-page-title">Service</h2>
+            </div>
+            <div class="service-form-container">
+                <div class="service-icon-large"><i id="service-page-icon"></i></div>
+                <div class="input-field">
+                    <label>Recipient/Account Number</label>
+                    <input type="text" id="svc-target" placeholder="Enter details...">
+                </div>
+                <div class="input-field">
+                    <label>Amount (BDT)</label>
+                    <input type="number" id="svc-amount" placeholder="0.00">
+                </div>
+                <div class="input-field">
+                    <label>Transaction PIN</label>
+                    <div class="pin-input-wrapper" style="margin: 0;">
+                        <input type="password" id="svc-pin" maxlength="4" placeholder="••••" style="width: 100%; max-width: 100%; color: black !important;">
+                        <button type="button" class="toggle-pin-btn" onclick="togglePINVisibility('svc-pin', this)"><i class="fa-solid fa-eye"></i></button>
+                    </div>
+                </div>
+                <button class="primary-btn ripple" onclick="handleServiceSubmit()">Confirm Payment</button>
+            </div>
+        </section>
+
+        <!-- Send Money Page -->
+        <section id="send-page" class="page">
+            <div class="page-header">
+                <button onclick="switchTab('home')" class="back-btn"><i class="fa-solid fa-arrow-left"></i></button>
+                <h2>Send Money</h2>
+            </div>
+            <div class="service-form-container">
+                <div class="service-icon-large"><i class="fa-solid fa-paper-plane"></i></div>
+                <div class="input-field">
+                    <label>Receiver Phone Number</label>
+                    <input type="text" id="send-target" placeholder="017xxxxxxxx">
+                </div>
+                <div class="input-field">
+                    <label>Amount (BDT)</label>
+                    <input type="number" id="send-amount" placeholder="0.00">
+                </div>
+                <div class="input-field">
+                    <label>Transaction PIN</label>
+                    <div class="pin-input-wrapper" style="margin: 0;">
+                        <input type="password" id="send-pin" maxlength="4" placeholder="••••" style="width: 100%; max-width: 100%; color: black !important;">
+                        <button type="button" class="toggle-pin-btn" onclick="togglePINVisibility('send-pin', this)"><i class="fa-solid fa-eye"></i></button>
+                    </div>
+                </div>
+                <button class="primary-btn ripple" onclick="handleStandaloneSubmit('send')">Send Now</button>
+            </div>
+        </section>
+
+        <!-- Add Money Page -->
+        <section id="add-page" class="page">
+            <div class="page-header">
+                <button onclick="switchTab('home')" class="back-btn"><i class="fa-solid fa-arrow-left"></i></button>
+                <h2>Add Money</h2>
+            </div>
+            <div class="service-form-container">
+                <div class="service-icon-large"><i class="fa-solid fa-plus"></i></div>
+                <div class="input-field">
+                    <label>Bank Account / Card No</label>
+                    <input type="text" id="add-target" placeholder="**** **** ****">
+                </div>
+                <div class="input-field">
+                    <label>Amount (BDT)</label>
+                    <input type="number" id="add-amount" placeholder="0.00">
+                </div>
+                <div class="input-field">
+                    <label>Transaction PIN</label>
+                    <div class="pin-input-wrapper" style="margin: 0;">
+                        <input type="password" id="add-pin" maxlength="4" placeholder="••••" style="width: 100%; max-width: 100%; color: black !important;">
+                        <button type="button" class="toggle-pin-btn" onclick="togglePINVisibility('add-pin', this)"><i class="fa-solid fa-eye"></i></button>
+                    </div>
+                </div>
+                <button class="primary-btn ripple" onclick="handleStandaloneSubmit('add')">Add Balance</button>
+            </div>
+        </section>
+
+        <!-- Request Money Page -->
+        <section id="request-page" class="page">
+            <div class="page-header">
+                <button onclick="switchTab('home')" class="back-btn"><i class="fa-solid fa-arrow-left"></i></button>
+                <h2>Request Money</h2>
+            </div>
+            <div class="service-form-container">
+                <div class="service-icon-large"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                <div class="input-field">
+                    <label>Sender Phone Number</label>
+                    <input type="text" id="request-target" placeholder="017xxxxxxxx">
+                </div>
+                <div class="input-field">
+                    <label>Amount (BDT)</label>
+                    <input type="number" id="request-amount" placeholder="0.00">
+                </div>
+                <div class="input-field">
+                    <label>Transaction PIN</label>
+                    <div class="pin-input-wrapper" style="margin: 0;">
+                        <input type="password" id="request-pin" maxlength="4" placeholder="••••" style="width: 100%; max-width: 100%; color: black !important;">
+                        <button type="button" class="toggle-pin-btn" onclick="togglePINVisibility('request-pin', this)"><i class="fa-solid fa-eye"></i></button>
+                    </div>
+                </div>
+                <button class="primary-btn ripple" onclick="handleStandaloneSubmit('request')">Send Request</button>
+            </div>
+        </section>
+
+        <!-- Subscription Manager Page -->
+        <section id="subscription-page" class="page">
+            <div class="page-header">
+                <button onclick="switchTab('home')" class="back-btn"><i class="fa-solid fa-arrow-left"></i></button>
+                <h2>Subscriptions</h2>
+            </div>
+            <!-- Subscription Search Bar -->
+            <div class="sub-search-wrapper">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="sub-search" placeholder="Search subscriptions..." oninput="filterSubscriptions(this.value)">
+            </div>
+            <div id="no-subs-msg" class="no-results hidden">No subscriptions found for your search.</div>
+            <div id="subscription-list" class="sub-grid"></div>
+        </section>
+
+        <!-- Crypto Trading Page -->
+        <section id="crypto-page" class="page">
+            <div class="page-header">
+                <button onclick="switchTab('home')" class="back-btn"><i class="fa-solid fa-arrow-left"></i></button>
+                <h2>Crypto Portfolio</h2>
+            </div>
+            
+            <!-- Crypto Search Bar -->
+            <div class="sub-search-wrapper">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="crypto-search" placeholder="Search currencies..." oninput="renderCryptoPage(this.value)">
+            </div>
+
+            <div class="portfolio-summary-card">
+                <div class="summary-item">
+                    <label>Total Value</label>
+                    <h3 id="crypto-total-value">0.00 BDT</h3>
+                </div>
+                <div class="summary-item">
+                    <label>Total Profit/Loss</label>
+                    <h3 id="crypto-total-pl">0.00 BDT</h3>
+                </div>
+            </div>
+
+            <div class="market-warning">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>Crypto market is volatile. Trade with caution.</span>
+            </div>
+
+            <div class="section-header">
+                <h4>Your Assets</h4>
+            </div>
+            <div id="crypto-wallet-list" class="crypto-grid">
+                <!-- Wallet items here -->
+            </div>
+
+            <div class="section-header mt-6">
+                <h4>Market</h4>
+            </div>
+            <div id="crypto-market-list" class="crypto-grid">
+                <!-- Market items here -->
+            </div>
+
+            <div class="section-header mt-6">
+                <h4>Trade History</h4>
+            </div>
+            <div id="crypto-history-list" class="crypto-grid" style="margin-bottom: 80px;">
+                <!-- History items here -->
+            </div>
+
+            <div class="crypto-actions-footer">
+                <button class="primary-btn ripple" onclick="openConvertPage()">
+                    <i class="fa-solid fa-rotate"></i> Convert Crypto
+                </button>
+            </div>
+        </section>
+
+        <!-- Convert Crypto Page -->
+        <section id="convert-crypto-page" class="page">
+            <div class="page-header">
+                <button onclick="switchTab('crypto')" class="back-btn"><i class="fa-solid fa-arrow-left"></i></button>
+                <h2>Convert Assets</h2>
+            </div>
+            <div class="service-form-container">
+                <div class="input-field">
+                    <label>From Coin</label>
+                    <select id="convert-from" class="modern-select" onchange="updateConvertPreview()"></select>
+                </div>
+                <div style="text-align: center; margin: -10px 0 10px;">
+                    <i class="fa-solid fa-arrow-down" style="color: var(--primary); font-size: 1.5rem;"></i>
+                </div>
+                <div class="input-field">
+                    <label>To Coin</label>
+                    <select id="convert-to" class="modern-select" onchange="updateConvertPreview()"></select>
+                </div>
+                <div class="input-field">
+                    <label>Amount to Convert</label>
+                    <input type="number" id="convert-amount" placeholder="0.00" oninput="updateConvertPreview()">
+                    <p id="convert-preview-text" style="font-size: 0.85rem; margin-top: 10px; font-weight: 600; color: var(--accent);"></p>
+                </div>
+                <button class="primary-btn ripple" onclick="executeConvert()">Convert Now</button>
+            </div>
+        </section>
+
+        <!-- Trade Crypto Page (Upgraded from Modal) -->
+        <section id="trade-crypto-page" class="page">
+            <div class="page-header">
+                <button onclick="switchTab('crypto')" class="back-btn"><i class="fa-solid fa-arrow-left"></i></button>
+                <h2 id="trade-crypto-title">Trade Asset</h2>
+            </div>
+            <div class="service-form-container">
+                <div class="service-icon-large" id="trade-coin-icon-box" style="width: 90px; height: 90px; margin: 0 auto 25px; border-radius: 25px; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 20px rgba(0,0,0,0.1);">
+                    <i id="trade-coin-icon" class="fa-brands"></i>
+                </div>
+                <div class="input-field">
+                    <label>Wallet / Account Number</label>
+                    <input type="text" id="trade-wallet-number" placeholder="Enter wallet address or number...">
+                </div>
+                <div class="input-field">
+                    <label id="trade-price-label">Current Price: 0.00 BDT</label>
+                    <p id="trade-owned-info" style="font-size:0.85rem; margin-bottom:12px; font-weight:500;"></p>
+                    <input type="number" id="trade-crypto-amount" placeholder="0.00" oninput="updateTradePreview()">
+                </div>
+                <div class="loan-preview-box" id="crypto-trade-preview" style="background: rgba(5, 150, 105, 0.05); border: 1px solid rgba(5, 150, 105, 0.1);">
+                    <p>Subtotal: <span id="trade-crypto-total" style="font-weight: 700;">0.00</span> BDT</p>
+                    <p>Trading Fee (1.5%): <span id="trade-crypto-fee">0.00</span> BDT</p>
+                    <p style="border-top: 1px solid rgba(0,0,0,0.05); margin-top: 10px; padding-top: 10px; font-weight: 800;">Final Amount: <span id="trade-crypto-final">0.00</span> BDT</p>
+                </div>
+                <button class="primary-btn ripple" id="confirm-crypto-trade-btn" style="margin-top: 20px;">Confirm Trade</button>
+            </div>
+        </section>
+
+        <!-- Loan Dashboard Page -->
+        <section id="loan-page" class="page">
+            <div class="page-header">
+                <button onclick="switchTab('home')" class="back-btn"><i class="fa-solid fa-arrow-left"></i></button>
+                <h2>Loan Dashboard</h2>
+            </div>
+            
+            <div class="loan-stats-container">
+                <div class="credit-score-card">
+                    <div class="score-info">
+                        <span>Credit Score</span>
+                        <h2 id="loan-credit-score">600</h2>
+                    </div>
+                    <div class="score-status" id="score-status">Good</div>
+                </div>
+
+                <div class="loan-summary-card">
+                    <div class="limit-box">
+                        <label>Available Limit</label>
+                        <h3 id="loan-available-limit">0.00 BDT</h3>
+                    </div>
+                    <div class="active-box">
+                        <label>Active Loan</label>
+                        <h3 id="loan-active-amount">0.00 BDT</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div id="active-loan-section" class="hidden">
+                <div class="repayment-card">
+                    <div class="repayment-header">
+                        <h4>Remaining Payable</h4>
+                        <h2 id="loan-remaining-payable">0.00 BDT</h2>
+                    </div>
+                    <div class="due-warning hidden" id="loan-due-warning">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span id="loan-due-text">Overdue! Penalty Applied.</span>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-label">Repayment Progress</div>
+                        <div class="progress-bar"><div class="progress-fill" id="loan-repay-progress"></div></div>
+                    </div>
+                    <div class="loan-meta">
+                        <span>Interest: <b id="loan-display-rate">0%</b></span>
+                        <span>Due: <b id="loan-display-date">N/A</b></span>
+                    </div>
+                    <button class="primary-btn mt-4" onclick="switchTab('repay-loan')">Pay Now</button>
+                </div>
+            </div>
+
+            <div id="take-loan-prompt">
+                <button class="primary-btn ripple" onclick="switchTab('take-loan')">Request New Loan</button>
+            </div>
+
+            <div class="section-header mt-6">
+                <h4>Loan History</h4>
+            </div>
+            <ul id="loan-history-list" class="tx-list"></ul>
+        </section>
+
+        <!-- Take Loan Page -->
+        <section id="take-loan-page" class="page">
+            <div class="page-header">
+                <button onclick="switchTab('loan')" class="back-btn"><i class="fa-solid fa-arrow-left"></i></button>
+                <h2>Apply for Loan</h2>
+            </div>
+            <div class="service-form-container">
+                <div class="service-icon-large"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                <div class="input-field">
+                    <label>Loan Amount (BDT)</label>
+                    <input type="number" id="take-loan-amount" placeholder="Enter amount...">
+                    <small class="text-muted">Max: <span id="max-loan-allowed">0</span> BDT</small>
+                </div>
+                <div class="input-field">
+                    <label>Duration</label>
+                    <select id="take-loan-duration" class="modern-select">
+                        <option value="7">7 Days (Standard)</option>
+                        <option value="30">30 Days (Extended)</option>
+                        <option value="90">3 Months (Premium)</option>
+                    </select>
+                </div>
+                <div class="loan-preview-box">
+                    <p>Total Payable: <span id="preview-total">0.00</span> BDT</p>
+                    <p>Interest Rate: <span id="preview-rate">0%</span></p>
+                </div>
+                <button class="primary-btn ripple" onclick="requestLoanProcess()">Check Eligibility</button>
+            </div>
+        </section>
+
+        <!-- Repay Loan Page -->
+        <section id="repay-loan-page" class="page">
+            <div class="page-header">
+                <button onclick="switchTab('loan')" class="back-btn"><i class="fa-solid fa-arrow-left"></i></button>
+                <h2>Repay Loan</h2>
+            </div>
+            <div class="service-form-container">
+                <div class="input-field">
+                    <label>Payment Amount</label>
+                    <input type="number" id="repay-amount" placeholder="0.00">
+                    <button class="text-btn" onclick="setFullRepay()">Pay Full Amount</button>
+                </div>
+                <button class="primary-btn ripple" onclick="handleRepayment()">Confirm Repayment</button>
+            </div>
+        </section>
+
+        <!-- Analytics Page -->
+        <section id="analytics-page" class="page">
+            <div class="page-header"><h2>Analytics</h2></div>
+            <div class="stats-grid">
+                <div class="stat-card"><span>Spent</span><h4 id="total-spent">0</h4></div>
+                <div class="stat-card"><span>Earned</span><h4 id="total-earned">0</h4></div>
+            </div>
+            <div class="chart-box">
+                <h5>Category Split</h5>
+                <canvas id="pieChart" height="200"></canvas>
+            </div>
+            <div class="rewards-section">
+                <h5>My Badges</h5>
+                <div id="badge-list" class="badge-row"></div>
+            </div>
+        </section>
+
+        <!-- History Page -->
+        <section id="history-page" class="page">
+            <div class="page-header">
+                <h2>Transaction History</h2>
+            </div>
+            <!-- History Search Bar -->
+            <div class="sub-search-wrapper" id="history-search-wrapper">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="history-search" placeholder="Search by name, type, or date..." oninput="filterHistory(this.value)">
+            </div>
+            <div id="no-history-msg" class="no-results hidden">No matching transactions found.</div>
+            <ul id="full-tx-list" class="tx-list scrollable"></ul>
+        </section>
+
+        <!-- Profile Page -->
+        <section id="profile-page" class="page">
+            <div class="profile-header">
+                <div class="profile-img-container">
+                    <img src="https://ui-avatars.com/api/?name=User&background=0ea5e9&color=fff" id="profile-pic-large" alt="Profile">
+                    <label for="upload-pic" class="upload-badge"><i class="fa-solid fa-camera"></i></label>
+                    <input type="file" id="upload-pic" hidden accept="image/*">
+                </div>
+                <h2 id="profile-name">Ryan</h2>
+                <p id="profile-phone">+880 01835554665</p>
+            </div>
+            
+            <div class="user-stats-row" style="display: flex; gap: 10px; margin-bottom: 25px;">
+                <div class="stat-box" style="flex: 1; background: rgba(14, 165, 233, 0.1); padding: 15px; border-radius: 20px; text-align: center;">
+                    <span style="font-size: 0.7rem; display: block; margin-bottom: 5px;">Member Since</span>
+                    <strong style="font-size: 0.9rem;">Oct 2023</strong>
+                </div>
+                <div class="stat-box" style="flex: 1; background: rgba(16, 185, 129, 0.1); padding: 15px; border-radius: 20px; text-align: center;">
+                    <span style="font-size: 0.7rem; display: block; margin-bottom: 5px;">Account Type</span>
+                    <strong style="font-size: 0.9rem; color: #10b981;">Premium</strong>
+                </div>
+            </div>
+
+            <div class="settings-list">
+                <div class="setting-item" onclick="openModal('profile')">
+                    <i class="fa-solid fa-user-pen"></i>
+                    <span>Change Profile Name</span>
+                </div>
+                <div class="setting-item" onclick="openModal('change-pin')">
+                    <i class="fa-solid fa-key"></i>
+                    <span>Change Security PIN</span>
+                </div>
+                <div class="setting-item" id="logout-btn">
+                    <i class="fa-solid fa-right-from-bracket text-red"></i>
+                    <span class="text-red">Logout</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-page="home">
+                <i class="fa-solid fa-house"></i>
+                <span>Home</span>
+            </button>
+            <button class="nav-item" data-page="history">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>History</span>
+            </button>
+            <button class="nav-item" data-page="profile">
+                <i class="fa-solid fa-user"></i>
+                <span>Profile</span>
+            </button>
+        </nav>
+    </main>
+
+    <!-- Global Modal System -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-title">Action</h3>
+                <button id="close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" id="modal-content">
+                <!-- Transaction Forms -->
+                <div id="transaction-fields">
+                    <div class="input-field">
+                        <label id="label-1">Receiver Number</label>
+                        <input type="text" id="target-input" placeholder="017xxxxxxxx">
+                    </div>
+                    <div class="input-field">
+                        <label>Amount</label>
+                        <input type="number" id="amount-input" placeholder="0.00">
+                    </div>
+                </div>
+
+                <!-- Profile Edit Fields (Hidden by default) -->
+                <div id="profile-fields" class="hidden">
+                    <div class="input-field">
+                        <label>Display Name</label>
+                        <input type="text" id="edit-name" placeholder="Enter Name">
+                    </div>
+                    <div class="input-field">
+                        <label>Phone Number</label>
+                        <input type="text" id="edit-phone" placeholder="01xxxxxxxxx">
+                    </div>
+                </div>
+
+                <div id="fee-breakdown" class="fee-info hidden">
+                    <span>Processing Fee (1.5%):</span>
+                    <span id="fee-amount">0.00</span>
+                </div>
+                <div class="pin-verify hidden" id="txn-pin-section">
+                    <label>Enter 4-Digit Transaction PIN</label>
+                    <input type="password" id="txn-pin" maxlength="4" placeholder="****">
+                </div>
+                <button id="confirm-action-btn" class="primary-btn mt-4 ripple">Confirm Action</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div id="receipt-modal" class="modal-overlay hidden">
+        <div class="modal-card receipt-card animated-receipt">
+            <!-- Selection View -->
+            <div id="receipt-choice-view" class="receipt-choice-container">
+                <div class="success-icon"><i class="fa-solid fa-circle-check"></i></div>
+                <h3>Payment Successful</h3>
+                <p>How would you like to receive your receipt?</p>
+                <div class="choice-btn-group">
+                    <div class="choice-btn" onclick="handleReceiptChoice('qr')">
+                        <i class="fa-solid fa-qrcode"></i>
+                        <span>QR Code</span>
+                    </div>
+                    <div class="choice-btn" onclick="handleReceiptChoice('download')">
+                        <i class="fa-solid fa-file-image"></i>
+                        <span>Download</span>
+                    </div>
+                </div>
+                <button class="text-btn mt-4" onclick="closeReceipt()">Skip</button>
+            </div>
+
+            <!-- Detail View -->
+            <div id="receipt-details-view" class="hidden">
+                <div class="receipt-header-branding">
+                    <i class="fa-solid fa-building-columns"></i>
+                    <span>CASH CORE</span>
+                </div>
+                <div id="receipt-details"></div>
+                <button class="primary-btn" onclick="closeReceipt()">Done</button>
+                <button class="secondary-btn" onclick="downloadReceipt()">Save to Gallery</button>
+            </div>
+
+            <!-- QR View -->
+            <div id="receipt-qr-view" class="hidden">
+                <div class="receipt-header-branding">CASH CORE</div>
+                <div class="qr-display">
+                    <img id="receipt-qr-img" src="" alt="Transaction QR">
+                </div>
+                <p style="font-size: 0.8rem; margin-bottom: 15px;">Scan this code to verify receipt on any device.</p>
+                <div class="choice-btn-group" style="margin-top: 0;">
+                    <button class="primary-btn" onclick="closeReceipt()">Done</button>
+                    <button class="secondary-btn" onclick="downloadQR()">Download QR</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <p>Processing Transaction...</p>
+    </div>
+
+    <!-- Background Watermark -->
+    <div class="watermark-overlay">
+        <div class="watermark-text">Raiyan</div>
+    </div>
+
+    <script src="CashCore.js"></script>
+</body>
+</html>
